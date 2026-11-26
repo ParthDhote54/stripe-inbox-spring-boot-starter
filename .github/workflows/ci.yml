@@ -1,0 +1,37 @@
+name: CI Build & Test
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Record Candidate and Verify Runner
+        run: |
+          git rev-parse HEAD
+          uname -a
+          mvn --version
+          command -v kill
+          test -r /proc/self/status
+          docker info
+
+      - name: Build and Run All Tests with Real PostgreSQL Testcontainers
+        run: mvn clean verify --batch-mode
+
+      - name: Run T06 Atomic Rollback Test Standalone Verification
+        run: mvn test -pl starter -Dtest=T06AtomicRollbackIntegrationTest --batch-mode

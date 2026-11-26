@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stripe-inbox-postgres
+    environment:
+      POSTGRES_DB: stripe_inbox_db
+      POSTGRES_USER: stripe_user
+      POSTGRES_PASSWORD: stripe_password
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stripe_user -d stripe_inbox_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

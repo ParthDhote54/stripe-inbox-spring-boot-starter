@@ -1,0 +1,26 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: sample-checkout-app
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/stripe_inbox_db}
+    username: ${SPRING_DATASOURCE_USERNAME:stripe_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:stripe_password}
+    driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # Starter V4 may be introduced after merchant V100+ in an existing shared history.
+    out-of-order: true
+
+stripe:
+  inbox:
+    enabled: true
+    webhook-path: /stripe/webhook
+    webhook-secrets:
+      - ${STRIPE_WEBHOOK_SECRET:whsec_test_secret_for_local_development_only}
+    max-payload-size-bytes: 262144
+    signature-tolerance-seconds: 300
+    scheduler-execution-enabled: false
