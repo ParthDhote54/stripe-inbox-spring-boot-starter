@@ -29,6 +29,11 @@ jobs:
           command -v kill
           test -r /proc/self/status
           docker info
+          api_min=$(docker version --format '{{.Server.MinAPIVersion}}')
+          IFS=. read -r api_major api_minor <<< "$api_min"
+          if (( api_major > 1 || (api_major == 1 && api_minor > 32) )); then
+            echo "JAVA_TOOL_OPTIONS=${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-Dapi.version=$api_min" >> "$GITHUB_ENV"
+          fi
 
       - name: Build and Run All Tests with Real PostgreSQL Testcontainers
         run: mvn clean verify --batch-mode

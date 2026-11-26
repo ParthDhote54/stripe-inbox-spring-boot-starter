@@ -11,7 +11,7 @@ Start from the reviewed Phase 5 tree. Record the commit SHA, platform, build com
 | Stripe sandbox | Signed deliveries from the approved test account, Checkout API version, order/inbox/entitlement assertions and duplicate delivery evidence. [Sandbox check](STRIPE-SANDBOX-E2E.md) |
 | Worker rollout | Fresh startup, supported Flyway upgrades, paused-worker queue behavior, durable recovery and deployment-specific drain and rollback checks |
 
-The Ubuntu workflow installs Java 21 and uses Docker-backed PostgreSQL Testcontainers. The full build runs the Linux signal tests when on Linux. The separate T06 command repeats ingestion rollback independently. A Linux container on Docker Desktop provides Linux JVM evidence and records a different environment from hosted Ubuntu.
+The Ubuntu workflow installs Java 21 and uses Docker-backed PostgreSQL Testcontainers. The pinned Testcontainers client defaults to Docker API 1.32. When the runner requires a newer API, the workflow passes the daemon's minimum supported version to docker-java through the Java system property `api.version`. This keeps the override in the test environment. The full build runs the Linux signal tests when on Linux. The separate T06 command repeats ingestion rollback independently. A Linux container on Docker Desktop provides Linux JVM evidence and records a different environment from hosted Ubuntu. [Docker API versioning](https://docs.docker.com/reference/api/engine/).
 
 ## Preflight and rollout
 
