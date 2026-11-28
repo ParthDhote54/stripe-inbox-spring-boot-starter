@@ -6,6 +6,19 @@ A merchant may receive the same event repeatedly, receive different events for o
 
 A simple idempotent synchronous handler can be enough for short operations. This project targets workflows that need independently recoverable processing and operational history. It is an independent project with no Stripe endorsement.
 
+## Verified results
+
+First-deployment release validation passed for revision [`5d4aa0f`](https://github.com/ParthDhote54/stripe-inbox-spring-boot-starter/commit/5d4aa0f4dfcc62476bfb6822ac50e550a0363212).
+
+| Check | Result |
+|---|---|
+| Hosted Ubuntu CI | 118 Maven tests passed, including all seven Phase 5 ownership cases with actual Linux process suspension and resumption. Both standalone T06 rollback tests passed. |
+| Stripe sandbox over HTTPS | The original `checkout.session.completed` event and a targeted resend arrived at the same registered endpoint. Both returned HTTP 200. PostgreSQL showed one completed inbox row, one processing attempt, one paid and fulfilled order, one entitlement, and zero scheduler tasks. |
+| Delayed payments | The sandbox ACH success case granted one entitlement after payment succeeded. The closed-account failure case granted zero. |
+| First-deployment recovery | An isolated rehearsal verified that intake stayed durable with workers stopped and that restarting the same build recovered queued work and preserved a future retry deadline. |
+
+[Hosted CI run](https://github.com/ParthDhote54/stripe-inbox-spring-boot-starter/actions/runs/46022971188) · [Sandbox runbook](docs/STRIPE-SANDBOX-E2E.md) · [Release validation guide](docs/RELEASE-VALIDATION.md)
+
 ## Current implementation
 
 - Composite provider identity `(stripe_account_id, livemode, stripe_event_id)` enforced by PostgreSQL uniqueness and conflict handling.
@@ -17,7 +30,7 @@ A simple idempotent synchronous handler can be enough for short operations. This
 - Optional capability-authorized browser return path converging on the same business operation.
 - Real PostgreSQL tests for production atomicity, payment states, rollback, concurrent triggers, stale attempts and scheduler recovery/restart.
 
-Phase 4 adds bounded reservations, durable jittered retry scheduling and terminal DEAD outcomes. Defaults are eight total committed reservations, 30-second initial delay, multiplier 2 and 30-minute cap with equal jitter. Task cleanup or infrastructure/corrupt-target retention can retry indefinitely without admitting extra business work. Execution remains opt-in. Real child-JVM termination/restart tests cover selected durable boundaries; live Stripe E2E, broader fault testing, external review and hosted CI remain release limitations. Reconciliation is not implemented.
+Phase 4 adds bounded reservations, durable jittered retry scheduling and terminal DEAD outcomes. Defaults are eight total committed reservations, 30-second initial delay, multiplier 2 and 30-minute cap with equal jitter. Task cleanup or infrastructure/corrupt-target retention can retry indefinitely without admitting extra business work. Execution remains opt-in. Real child-JVM termination and restart tests cover selected recovery boundaries. Missed-webhook reconciliation remains future work. The current recovery path starts from an accepted event and its persisted task.
 
 ## Architecture
 
@@ -45,7 +58,7 @@ mvn test -pl starter -Dtest=T06AtomicRollbackIntegrationTest
 mvn dependency:tree
 ```
 
-Tests start their own PostgreSQL containers. They use platform detection rather than repository-level Windows pipe overrides. Hosted Ubuntu CI configuration is present; local Windows success does not establish a hosted result.
+Tests start their own PostgreSQL containers. They use platform detection rather than repository-level Windows pipe overrides. The hosted Ubuntu workflow also runs the PostgreSQL-backed suite and the standalone atomic rollback check.
 
 For a local application database:
 
@@ -74,7 +87,7 @@ Optional browser integration: call CheckoutReturnService.issueToken(orderId) fro
 | Flyway core / PostgreSQL | 10.10.0 |
 | Testcontainers | 1.19.8 |
 
-The version corrections preserve the previously resolved graph; they are not dependency upgrades. This is a locally tested combination, not an established wider support range or current security-maintenance assessment.
+The version corrections preserve the previously resolved graph; they are not dependency upgrades. The validation evidence covers the versions listed here. Wider compatibility and ongoing dependency security require separate assessment.
 
 ## Configuration
 
