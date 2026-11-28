@@ -2,7 +2,7 @@
 
 Historical audit snapshot. Acceptance corrections and Phase 3 implementation have since landed in the working tree; see [current results](PHASE-3-VALIDATION-REPORT.md). Findings below preserve the original evidence rather than claiming all remain unresolved.
 
-2026-11-14. Decision: **B. READY AFTER SMALL FIXES**. This is an audit, not a claim that the fixes below have landed. Source files and existing documentation remain unchanged. Fresh verification: 43 tests, 42 passed, one failure, zero errors/skips. See [takeover evidence](PROJECT-TAKEOVER-REPORT.md).
+2026-11-14. Decision: **B. READY AFTER SMALL FIXES**. This is an audit, not a claim that the fixes below have landed. Source files and existing documentation remain unchanged. Fresh verification: 43 tests, 42 passed, one failure, zero errors/skips. See [takeover evidence](https://github.com/ParthDhote54/stripe-inbox-spring-boot-starter/blob/5d4aa0f4dfcc62476bfb6822ac50e550a0363212/docs/PROJECT-TAKEOVER-REPORT.md).
 
 ## H1 — Payload retention contradiction
 
@@ -94,7 +94,7 @@ Correction: remove global Windows forcing and use Testcontainers platform detect
 
 Async-failure handling calls a generic fulfillment SPI without an explicit failure operation, ignores its return value, and marks the event ignored. Session status, merchant association and amount/currency validation are not implemented in the sample. Projection lacks client_reference_id. Fixed scheduler name is unsuitable as a unique node identity.
 
-Correction: follow the separately staged [Phase 3 plan](PHASE-3-IMPLEMENTATION-PLAN.md), retain execution disabled, and do not present the worker as safe or complete. These are **worker activation blockers**, not evidence that the Phase 2 insert/schedule transaction needs replacing.
+Correction: follow the separately staged [Phase 3 plan](https://github.com/ParthDhote54/stripe-inbox-spring-boot-starter/blob/5d4aa0f4dfcc62476bfb6822ac50e550a0363212/docs/PHASE-3-IMPLEMENTATION-PLAN.md), retain execution disabled, and do not present the worker as safe or complete. These are **worker activation blockers**, not evidence that the Phase 2 insert/schedule transaction needs replacing.
 
 ### A4 — Duplicate responses expose a generated, unpersisted inbox UUID
 
